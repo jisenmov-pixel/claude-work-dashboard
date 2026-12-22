@@ -1,0 +1,12 @@
+{
+ "title": "예시 영상 만들기",
+ "subtitle": "손으로 적는 진행률",
+ "steps": [
+  {"name": "대본", "weight": 20, "type": "manual", "pct": 100},
+  {"name": "장면 만들기", "weight": 50, "type": "manual", "pct": 40},
+  {"name": "마무리 점검", "weight": 30, "type": "checklist", "items": [
+   {"text": "자막", "done": true},
+   {"text": "소리", "done": false}
+  ]}
+ ]
+}
