@@ -1,0 +1,9 @@
+{
+  "port": 8765,
+  "queue_file": "examples/queue.md",
+  "video_dir": "examples/videos",
+  "goals_dir": "examples/goals",
+  "claude_app_sessions_dir": "~/Library/Application Support/Claude/claude-code-sessions",
+  "claude_home": "~/.claude",
+  "allow_commands": false
+}

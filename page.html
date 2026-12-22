@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>작업 현황</title>
+<style>
+:root{color-scheme:light dark;
+ --bg:#f4f3ef;--ink:#23272e;--dim:#666a71;--steel:#c9ccd0;--steel2:#aeb3b9;--deep:#4a515b;--pit:#e6e5e0;--hole:#363c45;
+ --box:#dcb588;--box2:#c4975f;--boxink:#3d2c17;
+ --blue:#3f7fb8;--liquid:#a9cbe8;--green:#2f9463;--greenbox:#a5d3b6;--holdbox:#cfd0d1;--hold2:#a4a7ab;--amber:#e59a1c}
+@media(prefers-color-scheme:dark){:root{
+ --bg:#16181c;--ink:#f0f1f3;--dim:#9ca1a9;--steel:#454b55;--steel2:#5b626d;--deep:#7b838f;--pit:#20242a;--hole:#0d0f12;
+ --box:#c39a6b;--box2:#a27845;--boxink:#24180a;
+ --blue:#5c9fd8;--liquid:#2d5f8c;--green:#3fae78;--greenbox:#86bd9b;--holdbox:#7d8189;--hold2:#646870;--amber:#f0ab35}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all}
+main{max-width:1160px;margin:0 auto;padding:22px 24px 40px;display:grid;gap:40px}
+section{min-width:0}
+h2{margin:0 0 12px;font-size:13px;line-height:20px;font-weight:600;color:var(--dim)}
+button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
+svg{display:block;overflow:visible}svg svg{overflow:hidden}
+.msg{color:var(--dim);font-size:15px}
+
+/* 작업장 */
+#work{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 24px}
+#on{display:flex;flex-wrap:wrap;gap:16px 20px;flex:1 1 260px;min-width:0}
+.mach{display:flex;align-items:center;gap:16px;min-width:0;max-width:100%}
+.mach svg{flex:none;width:148px;height:111px}
+.mach b{font-size:18px;line-height:25px;font-weight:600;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.many #on{flex-basis:100%}.many .mach{flex:1 1 200px;gap:12px}.many .mach svg{width:92px;height:69px}.many .mach b{font-size:14px;line-height:20px}
+.idle b{color:var(--dim);font-weight:500}
+.spin{transform-box:fill-box;transform-origin:center}
+.go .spin{animation:spin 7s linear infinite}.go .spin.back{animation-direction:reverse}
+.go .press{animation:press 2.4s ease-in-out infinite}
+.go .glow{animation:glow 2.4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes press{0%,30%,100%{transform:none}55%,68%{transform:translateY(17px)}}
+@keyframes glow{50%{opacity:.12}}
+#rest{display:flex;flex-wrap:wrap;gap:8px}
+#rest button{width:34px;height:36px}
+#rest svg{width:34px;height:36px}
+#rest button:hover rect:first-of-type{fill:var(--steel2)}
+#rest i{align-self:center;font-style:normal;font-size:13px;color:var(--dim)}
+
+/* 컨베이어 */
+#line{position:relative}
+#sign{position:absolute;top:0;height:30px;padding:0 12px;border-radius:6px;background:var(--hole);color:#fff;font-size:13px;line-height:30px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbl{font-size:12px;fill:var(--dim);font-weight:500}
+.item{cursor:pointer;outline:none;transition:transform 1.1s cubic-bezier(.45,.05,.4,1),opacity .5s}
+.item .scale{transition:transform 1.1s}
+.item:focus-visible .edge,.item.sel .edge{stroke:var(--ink);stroke-width:2.5}
+.lamp{fill:var(--amber)}.idle .lamp{fill:var(--steel2)}
+.tread{transition:stroke-dashoffset 1.1s cubic-bezier(.45,.05,.4,1)}
+.still .item,.still .tread,.still .scale{transition:none}
+#legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:16px;font-size:13px;color:var(--dim)}
+#legend span{display:flex;align-items:center;gap:7px}
+#legend b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+#legend svg{width:20px;height:20px}
+
+/* 탱크 */
+#goals{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:24px 20px}
+.goal{display:block;text-align:center;min-width:0}
+.goal svg{width:100%;max-width:150px;margin:0 auto}
+.lv{transition:transform 1.2s cubic-bezier(.3,.1,.3,1)}
+.goal .n{font-size:36px;font-weight:650;letter-spacing:-.04em;fill:var(--ink);text-anchor:middle}
+.goal .n tspan{font-size:17px;font-weight:500;letter-spacing:0}
+.goal .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;font-size:14px;line-height:19px}
+.bub{opacity:0}.go .bub{animation:bub 3.2s linear infinite}
+@keyframes bub{0%{opacity:0;transform:none}20%{opacity:.7}100%{opacity:0;transform:translateY(-34px)}}
+
+#tip{position:absolute;z-index:5;max-width:min(320px,calc(100vw - 24px));padding:9px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:14px;line-height:20px;pointer-events:none}
+#tip[hidden]{display:none}
+#tip b{display:block;font-weight:600}
+#tip small{display:flex;gap:14px;justify-content:space-between;font-size:13px;opacity:.75}
+#tip small.d{opacity:.5}
+/* 영상 창: 9:16 화면이 창 안에 다 들어오는 너비로 */
+#pl{--w:min(420px,100vw - 32px,(100dvh - 88px)*.5625);width:max(240px,var(--w));max-width:none;max-height:none;padding:0;border:0;border-radius:12px;overflow:hidden;background:#14171b;color:#fff}
+#pl::backdrop{background:rgba(10,12,15,.66)}
+#pl header{display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 16px}
+#pl h3{flex:1;min-width:0;margin:0;font-size:15px;line-height:20px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pl button{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:8px}
+#pl button:hover{background:#ffffff1f}
+#pl video{display:block;width:100%;height:calc(var(--w)*16/9);background:#000;object-fit:contain;outline:0}
+#pl p{margin:0;padding:36px 16px 56px;text-align:center;font-size:15px;color:#b4b9c0}
+#pl [hidden]{display:none}
+#off{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;white-space:nowrap}
+#off:empty{display:none}
+.lost main{opacity:.45}
+.lost *{animation-play-state:paused!important}
+/* 넓은 창: 세 구역이 창 높이에 딱 맞는다. 위는 작업·달성률, 남는 높이는 모두 대기열 그림이 쓴다(그림 배율은 geometry에서) */
+@media(min-width:880px){
+ main{max-width:2000px;min-height:100dvh;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4dvh,48px) 56px;padding:clamp(20px,3.6dvh,44px) clamp(28px,3vw,56px)}
+ #s-work{order:1}#s-goals{order:2}
+ #s-line{order:3;grid-column:1/-1;display:grid;grid-template:auto minmax(300px,1fr)/auto 1fr;gap:12px 32px}
+ h2{margin-bottom:clamp(10px,1.8dvh,20px);font-size:15px}#s-line h2{margin:0}
+ #legend{grid-area:1/2;margin:0;justify-content:flex-end;font-size:14px}
+ #line{grid-area:2/1/3/3;min-height:0}#sv{position:absolute;left:0;top:0}
+ /* 그림은 커져도 이름표 글자는 다른 글자와 같은 크기로 */
+ #sign{transform:scale(var(--u,1));transform-origin:100% 0;font-size:calc(16px/var(--u,1))}.lbl{font-size:calc(14px/var(--u,1))}
+ #work{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:clamp(12px,2.2dvh,26px)}#on{flex:none;width:100%}
+ .mach{gap:24px}.mach svg{width:auto;height:clamp(104px,17dvh,196px);aspect-ratio:4/3}.mach b{font-size:clamp(20px,2.7dvh,28px);line-height:1.35}
+ .many .mach{flex:0 1 calc(33.333% - 14px)}.many .mach svg{width:auto;height:clamp(60px,9dvh,96px)}
+ .lots #on{gap:8px 20px}.lots .mach svg{height:44px}.lots .mach b{-webkit-line-clamp:2;font-size:13px;line-height:18px}
+ #goals{grid-template-columns:repeat(var(--c,3),minmax(0,230px));gap:12px 16px}
+ .goal svg{max-width:clamp(116px,20dvh,220px)}.goal .t{font-size:15px;line-height:20px;text-wrap:balance}
+ .two .goal svg{max-width:clamp(72px,10.5dvh,116px)}.two .goal .t{margin-top:4px;font-size:13px;line-height:18px;-webkit-line-clamp:1}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<main>
+ <section id="s-work"><h2>지금 하는 작업</h2><div id="work"><div id="on"></div><div id="rest"></div></div></section>
+ <section id="s-line"><h2>업로드 대기열</h2><div id="line" class="still"><svg id="sv" role="group" aria-label="업로드 대기열"><g id="back"></g><g id="items"></g><g id="front"></g></svg><div id="sign" aria-hidden="true"></div></div><div id="legend"></div></section>
+ <section id="s-goals"><h2>달성률</h2><div id="goals"></div></section>
+</main>
+<div id="tip" role="status" hidden></div>
+<div id="off" role="status"></div>
+<dialog id="pl" aria-labelledby="plt"><header><h3 id="plt"></h3><button id="plx" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3l12 12M15 3 3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></header><video id="plv" controls muted playsinline preload="metadata" autofocus></video><p id="pln" role="status" hidden></p></dialog>
+<script>
+const $=i=>document.getElementById(i), E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NS='http://www.w3.org/2000/svg', calm=matchMedia('(prefers-reduced-motion:reduce)');
+const ago=s=>s<60?'방금':s<3600?`${Math.floor(s/60)}분 전`:`${Math.floor(s/3600)}시간 전`;
+const mod=(a,n)=>((a%n)+n)%n;
+let data, lost=false;
+
+// 이미 있는 요소는 그대로 두고 생긴 것·없어진 것만 바꾼다. 그래서 3초 갱신에도 움직임이 이어진다
+function sync(box,list,key,make,update){
+ const seen={}, old=new Map([...box.children].map(e=>[e._k,e]));
+ list.forEach((x,i)=>{
+  let k=key(x); seen[k]=(seen[k]||0)+1; k+='#'+seen[k];
+  let e=old.get(k); old.delete(k);
+  if(!e){e=make(x);e._k=k}
+  if(box.children[i]!==e)box.insertBefore(e,box.children[i]||null);
+  update&&update(e,x,i);
+ });
+ old.forEach(e=>e.remove());
+}
+function node(html){const t=document.createElement('template');t.innerHTML=html;return t.content.firstElementChild}
+function text(e,s){if(e.textContent!==s)e.textContent=s}
+
+/* ── 작업장 ── */
+function gear(r,n){
+ let d='';
+ for(let i=0;i<n;i++){const a=2*Math.PI*i/n,w=Math.PI/n;
+  for(const [f,q] of [[-.62,r*.8],[-.36,r],[.36,r],[.62,r*.8]])d+=(d?'L':'M')+(q*Math.cos(a+f*w)).toFixed(2)+' '+(q*Math.sin(a+f*w)).toFixed(2)}
+ return d+'Z';
+}
+const cog=(x,y,r,n,c,cls,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a})"><g class="spin ${cls}"><path d="${gear(r,n)}" fill="${c}"/><circle r="${r*.32}" fill="var(--hole)"/></g></g>`;
+const machine=on=>`<svg viewBox="0 0 160 120" aria-hidden="true">
+ ${on?'<circle class="glow" cx="31" cy="13" r="13" fill="var(--green)" opacity=".32"/>':''}
+ <path d="M24 22v-7a7 7 0 0 1 14 0v7z" fill="${on?'var(--green)':'var(--steel2)'}"/>
+ <rect x="4" y="22" width="92" height="84" rx="8" fill="${on?'var(--blue)':'var(--steel)'}"/>
+ <rect x="14" y="34" width="72" height="52" rx="6" fill="var(--hole)"/>
+ ${cog(37,60,18,10,on?'var(--amber)':'var(--steel2)','')}${cog(65,60,12.5,7,on?'#eef0f2':'var(--steel2)','back',8)}
+ <rect x="14" y="94" width="30" height="4" rx="2" fill="var(--hole)" opacity=".35"/>
+ <path d="M96 30h42a8 8 0 0 1 8 8v8H96z" fill="${on?'var(--blue)':'var(--steel)'}"/>
+ <g class="press"><rect x="117" y="34" width="8" height="24" fill="var(--steel2)"/><rect x="108" y="56" width="26" height="9" rx="2" fill="var(--deep)"/></g>
+ <path d="M111 46h20v5h-20z" fill="${on?'var(--blue)':'var(--steel)'}"/>
+ ${on?'<rect x="110" y="83" width="22" height="13" rx="2" fill="var(--box)"/><path d="M110 85a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2v2h-22z" fill="var(--box2)"/>':''}
+ <rect x="96" y="96" width="54" height="10" rx="3" fill="var(--steel2)"/>
+ <path d="M0 110h160" stroke="var(--deep)" stroke-width="3" stroke-linecap="round"/><path d="M14 106h12v4H14zM74 106h12v4H74zM132 106h10v4h-10z" fill="var(--deep)"/></svg>`;
+const small='<svg viewBox="0 0 34 36" aria-hidden="true"><rect x="2" y="8" width="30" height="24" rx="4" fill="var(--steel)"/><path d="M7 8V6a3 3 0 0 1 6 0v2z" fill="var(--steel2)"/><rect x="7" y="13" width="20" height="13" rx="3" fill="var(--hole)" opacity=".55"/><circle cx="17" cy="19.500" r="3" fill="var(--steel2)"/><path d="M1 34h32" stroke="var(--deep)" stroke-width="2" stroke-linecap="round"/></svg>';
+const RESTMAX=10;
+function work(w){
+ const on=(w||[]).filter(x=>x.busy), rest=(w||[]).filter(x=>!x.busy);
+ $('work').classList.toggle('many',on.length>1); $('work').classList.toggle('lots',on.length>6);
+ const show=on.length?on:[{title:w?'지금은 쉬는 중':'읽지 못함',idle:1}];
+ sync($('on'),show,x=>(x.idle?'-':'+')+x.title,x=>node(`<div class="mach ${x.idle?'idle':'go'}">${machine(!x.idle)}<b title="${E(x.title)}">${E(x.title)}</b></div>`));
+ const list=rest.slice(0,RESTMAX); if(rest.length>RESTMAX)list.push({more:rest.length-RESTMAX,title:'+'});
+ sync($('rest'),list,x=>x.more?'more':x.title,x=>node(x.more?'<i></i>':`<button aria-label="쉬는 작업: ${E(x.title)}">${small}</button>`),
+  (e,x)=>x.more?text(e,'+'+x.more):e._tip=`<b>${E(x.title)}</b><small>쉬는 중 · ${ago(x.ago)}</small>`);
+}
+
+/* ── 컨베이어 ──
+ 승인 대기 상자는 두 층을 한 칸씩 돌며 검문 게이트 앞에 멈췄다가 되돌아간다. 게이트는 넘지 않는다.
+ 승인된 상자만 게이트 너머 출고 벨트에 놓이고, 그 벨트는 실제로 게시될 때까지 서 있다. */
+const FILL={'승인 전':['var(--box)','var(--box2)'],'자동 통과':['var(--box)','var(--blue)'],'승인됨':['var(--greenbox)','var(--green)'],'보류':['var(--holdbox)','var(--hold2)']};
+const STAMP={'승인 전':'','자동 통과':'<circle cx="34.500" cy="33" r="6" fill="#fff" stroke="var(--blue)" stroke-width="2.500"/><circle cx="34.500" cy="33" r="2" fill="var(--blue)"/>',
+ '승인됨':'<circle cx="34.500" cy="33" r="7" fill="var(--green)" stroke="#fff" stroke-width="1.500"/><path d="m31.300 33 2.500 2.500 4-5" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>',
+ '보류':'<circle cx="34.500" cy="33" r="7" fill="var(--deep)" stroke="#fff" stroke-width="1.500"/><path d="M32.500 30.500v5M36.500 30.500v5" stroke="#fff" stroke-width="2.400" stroke-linecap="round"/>'};
+// 40×40 상자, 아래에 얇은 받침
+const crate=(st,num)=>`<rect class="edge" width="40" height="38" rx="4" fill="${FILL[st][0]}"/><path d="M0 10V4a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v6z" fill="${FILL[st][1]}"/><text x="${STAMP[st]?16:20}" y="28.500" text-anchor="middle" font-size="15" font-weight="700" fill="var(--boxink)">${num}</text>${STAMP[st]}<path d="M2 39h36" stroke="var(--deep)" stroke-width="2.500" stroke-linecap="round"/>`;
+const WAIT=x=>x.state==='승인 전'||x.state==='자동 통과';
+let G, turn=0, sig='', sel=null, hot=null, timer;
+
+function belt(x1,x2,y,step,dir){
+ const w=x2-x1, n=Math.max(2,Math.round(w/44)); let s=`<rect x="${x1}" y="${y}" width="${w}" height="15" rx="7.500" fill="var(--steel)"/>`;
+ for(let i=0;i<n;i++)s+=`<circle cx="${x1+8+(w-16)*i/(n-1)}" cy="${y+7.5}" r="3.500" fill="var(--steel2)"/>`;
+ const t=(yy,d)=>`<path ${dir?`class="tread" data-d="${d}"`:''} d="M${x1+6} ${yy}H${x2-6}" stroke="var(--deep)" stroke-width="3" stroke-dasharray="${step*.8} ${step*.2}"/>`;
+ return s+t(y+1,dir);
+}
+const legs=(xs,y1,y2)=>xs.map(x=>`<path d="M${x} ${y1}V${y2}" stroke="var(--steel2)" stroke-width="5"/>`).join('');
+const big=matchMedia('(min-width:880px)');
+// px, py는 화면에서 쓸 수 있는 크기. 넓은 창에서는 그림 전체를 u배로 똑같이 키우고(비율 유지), 남는 높이는 층 사이를 벌려 쓴다
+function geometry(px,py,q){
+ const wide=big.matches, u=wide?Math.max(.8,Math.min(1.5,py/350,px/860)):1, W=px/u, n=q.wait.length;
+ const rackW=wide?84:Math.min(62,W*.13), gap=wide?28:14, gateW=wide?58:46;
+ const K=wide?Math.min(20,Math.max(7,Math.ceil(n/2))):Math.min(12,Math.max(5,Math.ceil(n/2)));
+ const x0=rackW+gap, x1=W-gateW-6, slot=(x1-x0)/K, b=Math.min(wide?50:46,slot-7), eb=wide?50:b;
+ const more=wide?Math.max(0,py/u-(200+2*b+eb)):0, yA=48+b+more*.1, yB=yA+b+40+more*.35, yC=yB+eb+82+more*.55;
+ const doorW=wide?112:96, gx=x1+6, ex0=doorW-6, ex1=gx+gateW;
+ // 출고 벨트: 한 줄에 다 못 실으면 넓은 창에서는 쌓고, 그래도 넘치면 상자를 줄여 쌓는다
+ const len=ex1-ex0-80, fit=c=>Math.max(1,Math.floor(len/(c+8)));
+ const [rows,es]=(wide&&[[1,eb],[2,eb],[3,34],[4,26]].find(([r,c])=>r*fit(c)>=q.ok.length))||(wide?[4,26]:[1,eb]);
+ return {u,px,ex0,ex1,W,wide,K,n,rackW,gateW,x0,x1,slot,b,eb,es,rows,cols:fit(es),yA,yB,yC,H:yC+30,gx,doorW,
+  // 적을 때는 돌지 않고 게이트 앞에 줄만 선다
+  loop:n>4};
+}
+function stage(){
+ const g=G,{W,x0,x1,slot,b,eb,yA,yB,yC,gx,gateW,rackW,doorW,ex0,ex1}=g, floor=yC+26;
+ const sw=Math.min(slot-2,b+18), shaft=x=>`<rect x="${x+(slot-sw)/2}" y="${yA-b-9}" width="${sw}" height="${yB-yA+b+24}" rx="7" fill="var(--pit)"/><path d="M${x+slot/2} ${yA+6}V${yB-b-6}" stroke="var(--steel)" stroke-width="3" stroke-dasharray="3 5"/>`;
+ const bx0=x0+slot+2, bx1=x1-slot-2, dh=eb+62, dy=floor-dh, gm=gx+gateW/2;
+ $('back').innerHTML=`
+  <path d="M0 ${floor}H${W}" stroke="var(--steel)" stroke-width="2" stroke-linecap="round"/>
+  ${legs([x0+slot*1.5,x1-slot*1.5],yB+12,yB+26)}<path d="M${x0} ${yB+26}H${x1}" stroke="var(--steel)" stroke-width="2" stroke-linecap="round"/>
+  ${shaft(x0)}${shaft(x1-slot)}
+  ${belt(bx0,bx1,yA,slot/4,1)}${belt(bx0,bx1,yB,slot/4,-1)}
+  <path d="M1.500 ${yA-b-6}V${yB+14}M${rackW-1.5} ${yA-b-6}V${yB+14}" stroke="var(--steel2)" stroke-width="3" stroke-linecap="round"/><path d="M0 ${yA+2}H${rackW}M0 ${yB+2}H${rackW}" stroke="var(--steel2)" stroke-width="4"/>
+  <text class="lbl" x="${rackW/2}" y="${yB+24}" text-anchor="middle" id="mh">보류</text><text class="lbl" x="${x0+slot/2}" y="${yB+44}" text-anchor="middle" id="mw"></text><text class="lbl" y="${yC-eb/2+4}" id="mo"></text>
+  ${belt(ex0,ex1,yC,slot/4,0)}${legs([ex0+50,ex1-30],yC+15,floor)}
+  <path d="M${gm-13} ${yA}h26V${yC-(eb+12)}q0 6 6 6h-38q6 0 6-6z" fill="var(--steel)"/><path d="M${gm-19} ${yC-eb-6}h38" stroke="var(--steel2)" stroke-width="5" stroke-linecap="round"/>
+  <g data-door style="cursor:pointer"><rect x="0" y="${dy}" width="${doorW}" height="${dh}" rx="7" fill="var(--deep)"/>
+   <rect x="9" y="${dy+32}" width="${doorW-18}" height="${dh-32}" fill="var(--steel)"/>
+   <path d="${[0,1,2,3,4,5,6].map(i=>`M9 ${dy+32+(i+1)*(dh-32)/8}h${doorW-18}`).join('')}" stroke="var(--steel2)" stroke-width="2"/>
+   <text x="${doorW/2}" y="${dy+21}" text-anchor="middle" font-size="14" font-weight="600" fill="var(--bg)" id="posted"></text></g>`;
+ const top=yA-b-14, h=b+30;
+ $('front').innerHTML=`
+  <path d="M${gm} 28V${top}" stroke="var(--steel2)" stroke-width="4"/>
+  <rect x="${gx}" y="${top}" width="${gateW}" height="13" rx="4" fill="var(--deep)"/><rect x="${gx}" y="${yA+2}" width="${gateW}" height="14" rx="4" fill="var(--deep)"/>
+  <rect x="${gx+gateW-9}" y="${top+6}" width="8" height="${h-10}" fill="var(--deep)"/>
+  <svg x="${gx+3}" y="${top+13}" width="11" height="${yA+2-top-13}"><rect width="11" height="200" fill="#fff"/><path d="M-2 ${[8,30,52,74].map(y=>`${y}l15-9v11l-15 9z`).join('M-2 ')}" fill="#d9533f"/></svg>
+  <circle cx="${gm+4}" cy="${top+h*.5}" r="10" class="lamp" opacity=".25"/><circle cx="${gm+4}" cy="${top+h*.5}" r="5.500" class="lamp"/>`;
+ const v=$('sv'); v.setAttribute('width',g.px); v.setAttribute('height',g.H*g.u); v.setAttribute('viewBox',`0 0 ${W} ${g.H}`);
+ const s=$('sign').style; $('line').style.setProperty('--u',g.u); s.right=(W-gx-gateW)*g.u+'px'; s.maxWidth=Math.min(gx+gateW,420)+'px';
+}
+// 순환선의 s번째 칸 → 좌표. 0이 게이트 바로 앞
+function spot(s){
+ const {K,x0,slot,b,yA,yB}=G, c=s===0?K-1:s<=K?K-s:s-K-1, up=s===0||s>K;
+ return [x0+slot*c+(slot-b)/2,(up?yA:yB)-b];
+}
+function place(){
+ const g=G,q=g.q,b=g.b,pos=new Map();
+ const N=2*g.K;
+ q.wait.slice(0,N).forEach((x,i)=>pos.set(x,[...spot(mod((g.loop?turn:0)-i,N)),1]));
+ const dense=q.hold.length>2, hs=dense?Math.min(.56,(g.rackW/2-5)/b):Math.min(1,(g.rackW-10)/b);
+ q.hold.slice(0,dense?8:2).forEach((x,i)=>{
+  if(!dense)return pos.set(x,[(g.rackW-b*hs)/2,(i?g.yB:g.yA)-b*hs,hs]);
+  const r=i>>1; pos.set(x,[g.rackW/2+(i%2?1:-b*hs-1),(r<2?g.yA:g.yB)-b*hs*(r%2+1)-(r%2),hs]);
+ });
+ const step=g.es+8, room=g.rows*g.cols;
+ q.ok.slice(0,room).forEach((x,i)=>pos.set(x,[g.ex0+16+Math.floor(i/g.rows)*step,g.yC-g.es*(i%g.rows+1)-i%g.rows*2,g.es/b]));
+ // 자리가 모자라 못 실은 상자는 '+몇'으로 알린다
+ const over=(id,n,x)=>{text($(id),n>0?'+'+n:'');if(x)$(id).setAttribute('x',x)};
+ over('mw',q.wait.length-N); text($('mh'),'보류'+(q.hold.length>8?' +'+(q.hold.length-8):''));
+ over('mo',q.ok.length-room,g.ex0+16+g.cols*step+2);
+ return pos;
+}
+const put=(e,[x,y,s])=>{e.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`;e.querySelector('.scale').style.transform=`scale(${(G.b/40*s).toFixed(4)})`};
+let els=new Map(), posted=null;
+function queue(q){
+ const rows=q?q.rows:[], W=Math.floor($('line').clientWidth), Hh=big.matches?Math.floor($('line').clientHeight):0;
+ if(!W)return;
+ const qq={wait:rows.filter(WAIT),ok:rows.filter(x=>x.state==='승인됨'),hold:rows.filter(x=>x.state==='보류')};
+ G=geometry(W,Hh,qq); G.py=Hh; G.q=qq;
+ const s=[W,Hh,G.K,big.matches].join(), fresh=s!==sig;
+ if(fresh){$('line').classList.add('still');stage();sig=s}
+ text($('posted'),q?`게시 ${q.posted}`:'게시');
+ const pos=place(), seen={}, next=new Map();
+ for(const [x,p] of pos){
+  let k=x.name; seen[k]=(seen[k]||0)+1; k+='#'+seen[k];
+  let e=els.get(k); els.delete(k);
+  if(!e){
+   e=document.createElementNS(NS,'g'); e.setAttribute('class','item'); e.setAttribute('tabindex','0'); e.setAttribute('role','button');
+   e.innerHTML='<g class="scale"></g>'; $('items').append(e);
+   put(e,p); if(!fresh){e.style.opacity=0;e.getBoundingClientRect();e.style.opacity=1}
+  }
+  if(e._st!==x.state){e._st=x.state;e.firstChild.innerHTML=crate(x.state,(x.name.match(/(\d+)\s*(?:화|편)/)||['',''])[1])}
+  e._row=x; e.setAttribute('aria-label',`${x.name}, ${NAME[x.state]}, 영상 보기`);
+  e._tip=`<b>${E(x.name)}</b><small>${NAME[x.state]}</small>`;
+  put(e,p); next.set(k,e);
+ }
+ // 사라진 상자: 게시 수가 정말 늘었을 때만 출고구로 들어간다
+ const shipped=q&&posted!==null&&q.posted>posted;
+ els.forEach(e=>{
+  if(shipped&&e._st==='승인됨')put(e,[(G.doorW-G.es)/2,G.yC-G.es,G.es/G.b]);
+  e.style.opacity=0; e.style.pointerEvents='none'; if(e===sel)pick(null);
+  setTimeout(()=>e.remove(),1200); if(shipped)e.style.transitionDelay='0s,.8s';
+ });
+ els=next; if(q)posted=q.posted;
+ if(fresh){treads();$('sv').getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>$('line').classList.remove('still')))}
+ $("line").classList.toggle("idle",!G.n);
+ sign(q);
+ const L=['승인 전','자동 통과','승인됨','보류'];
+ sync($('legend'),q?L:[],x=>x,x=>node(`<span><svg viewBox="-1 -1 44 44" aria-hidden="true">${crate(x,'')}</svg>${NAME[x]}<b></b></span>`),(e,x)=>text(e.lastChild,String(rows.filter(r=>r.state===x).length)));
+}
+const NAME={'승인 전':'승인 전','자동 통과':'자동 통과, 승인 전','승인됨':'승인됨','보류':'보류'};
+const treads=()=>document.querySelectorAll('.tread').forEach(t=>t.style.strokeDashoffset=-t.dataset.d*turn*G.slot);
+const front=()=>G.q.wait[G.loop?mod(turn,2*G.K):0];
+function sign(q){
+ const f=front();
+ text($('sign'),!q?'읽지 못함':f?f.name:G.n?'':'승인 기다리는 편 없음');
+ $('sign').style.visibility=$('sign').textContent?'':'hidden';
+}
+function step(){
+ let wait=4600;
+ if(data&&data.queue&&G&&G.loop&&!lost&&!calm.matches&&!document.hidden&&!sel&&!hot&&!$('pl').open){
+  turn++; treads(); let i=0;
+  for(const [,p] of place())put([...els.values()][i++],p);
+  setTimeout(()=>sign(data.queue),700);
+  if(!front())wait=1300;
+ }
+ timer=setTimeout(step,wait);
+}
+
+/* ── 탱크 ── */
+let uid=0;
+function tank(){
+ const c='c'+uid++;
+ return node(`<button class="goal"><svg viewBox="0 0 150 150" aria-hidden="true">
+ <defs><clipPath id="${c}"><rect x="24" y="17" width="102" height="106" rx="15"/></clipPath></defs>
+ <path d="M42 122v18M108 122v18" stroke="var(--steel2)" stroke-width="7"/><path d="M20 141h110" stroke="var(--deep)" stroke-width="3" stroke-linecap="round"/>
+ <rect x="58" y="5" width="34" height="12" rx="4" fill="var(--steel2)"/>
+ <g clip-path="url(#${c})"><rect x="24" y="17" width="102" height="106" fill="var(--pit)"/>
+ <g class="lv"><path d="M24 3q12.750-6 25.500 0t25.500 0 25.500 0 25.500 0V120H24z" fill="var(--liquid)"/>
+ <circle class="bub" cx="48" cy="44" r="4" fill="#fff"/><circle class="bub" cx="98" cy="52" r="3" fill="#fff" style="animation-delay:1.4s"/></g></g>
+ <rect x="24" y="17" width="102" height="106" rx="15" fill="none" stroke="var(--deep)" stroke-width="4"/>
+ <text class="n" x="76" y="83"><tspan style="font-size:inherit;font-weight:inherit;letter-spacing:inherit"></tspan><tspan dx="2">%</tspan></text></svg><span class="t"></span></button>`);
+}
+function goals(g){
+ const none=!g||!g.length, c=none?1:g.length>5?Math.ceil(g.length/2):Math.max(3,g.length);
+ $('goals').style.setProperty('--c',c); $('goals').classList.toggle('two',!none&&g.length>5);
+ sync($('goals'),none?[{none:g?'진행 중인 목표 없음':'읽지 못함'}]:g,x=>x.none||x.id,x=>x.none?node(`<div class="msg">${x.none}</div>`):tank(),(e,x)=>{
+  if(x.none)return;
+  const p=Math.max(0,Math.min(100,x.overall));
+  // 0%면 물결 끝도 보이지 않게 바닥 아래로 내린다
+  const y=`translateY(${(p>0?120-p*1.03:130).toFixed(1)}px)`, lv=e.querySelector('.lv');
+  if(lv.style.transform!==y)lv.style.transform=y;
+  text(e.querySelector('.n tspan'),String(Math.floor(p))); text(e.querySelector('.t'),x.title);
+  e.classList.toggle('go',x.running===true);
+  e.setAttribute('aria-label',`${x.title} ${Math.floor(p)}%`);
+  e._tip=x.steps.map(s=>`<small class="${s.pct>=100?'d':''}"><span>${E(s.name)}</span><span>${s.pct>=100?'완료':Math.floor(s.pct)+'%'}</span></small>`).join('')||E(x.title);
+ });
+}
+
+/* ── 말풍선: 올리면 보이고, 누르면 고정 ── */
+const host=t=>{for(;t&&t!==document;t=t.parentNode)if(t._tip||t.dataset&&'door' in t.dataset)return t;return null};
+function pick(e){sel&&sel.classList.remove('sel');sel=e;if(e&&e.classList.contains('item'))e.classList.add('sel');tip()}
+function tip(){
+ const e=hot||sel, t=$('tip');
+ if(!e||!e.isConnected){t.hidden=true;if(!e||e===hot)hot=null;return}
+ const h=e._tip||`<b>지금까지 게시한 편 ${data&&data.queue?data.queue.posted:''}</b>`;
+ if(t._h!==h)t.innerHTML=t._h=h;
+ t.hidden=false;
+ const r=e.getBoundingClientRect(), w=t.offsetWidth, hh=t.offsetHeight, vw=document.documentElement.clientWidth;
+ t.style.left=Math.max(12,Math.min(vw-w-12,r.left+r.width/2-w/2))+scrollX+'px';
+ t.style.top=(r.top-hh-8<4?r.bottom+8:r.top-hh-8)+scrollY+'px';
+ requestAnimationFrame(tip.run||(tip.run=()=>{tip.q=0;(hot||sel)&&tip()}));
+}
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const h=host(e.target);if(h!==hot){hot=h;tip()}});
+document.documentElement.addEventListener('pointerleave',()=>{hot=null;tip()});
+document.addEventListener('focusin',e=>{const h=host(e.target);if(h&&e.target.matches(':focus-visible'))pick(h)});
+document.addEventListener('focusout',()=>pick(null));
+document.addEventListener('click',e=>{const h=host(e.target);if(h&&h._row)return play(h);pick(h===sel?null:h)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target._row){e.preventDefault();play(e.target,1)}else if(e.key==='Escape'){hot=null;pick(null)}});
+
+/* ── 영상 창 ──
+ 3초 갱신은 이 창을 건드리지 않는다. 처음에는 소리를 끈 채 재생하고, 한 번 켜면 다음 영상에도 이어진다. */
+const pl=$('pl'), pv=$('plv');
+let byKey=0;
+const fail=s=>{pv.hidden=true;text($('pln'),s);$('pln').hidden=false};
+function play(e,key){
+ if(pl.open)return;
+ const x=e._row; byKey=key; hot=null; pick(null);
+ text($('plt'),x.name); pv.hidden=false; $('pln').hidden=true;
+ if(x.video)pv.src='/video/'+x.id; else fail('영상 파일 없음');
+ pl.showModal();
+ if(x.video)pv.play().catch(()=>{});
+}
+pv.volume=.5;
+pv.addEventListener('error',()=>{if(pl.open&&pv.hasAttribute('src'))fail('영상을 불러오지 못함')});
+pl.addEventListener('close',()=>{
+ pv.pause(); pv.removeAttribute('src'); pv.load();
+ if(!byKey){document.activeElement&&document.activeElement.blur();pick(null)}  // 초점이 상자로 돌아가 벨트가 계속 멈추지 않게
+});
+$('plx').onclick=()=>pl.close();
+let down=null;
+pl.addEventListener('pointerdown',e=>down=e.target);
+pl.addEventListener('click',e=>{if(e.target===pl&&down===pl)pl.close()});
+
+function draw(){if(!data)return;work(data.work);queue(data.queue);goals(data.goals)}
+new ResizeObserver(()=>{const l=$('line');if(data&&G&&(Math.floor(l.clientWidth)!==G.px||big.matches!==G.wide||big.matches&&Math.floor(l.clientHeight)!==G.py))queue(data.queue)}).observe($('line'));
+async function tick(){
+ try{const r=await fetch('/all',{signal:AbortSignal.timeout(10000)});if(!r.ok)throw 0;data=await r.json();lost=false}
+ catch(e){lost=true}
+ if(!lost)draw();
+ document.body.classList.toggle('lost',lost);
+ text($('off'),lost?'연결 끊김'+(data?` · ${data.time} 기준`:''):'');
+ setTimeout(tick,3000);
+}
+tick(); timer=setTimeout(step,3500);
+</script>
+</html>

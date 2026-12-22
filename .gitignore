@@ -1,0 +1,14 @@
+# Your own settings and data
+config.json
+goals/
+
+# Video files
+*.mp4
+*.m4v
+*.mov
+
+__pycache__/
+*.pyc
+*.bak
+*.tmp
+.DS_Store
